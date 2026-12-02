@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ArrowRight, Home, PackageX, Pause, Play } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CreditCard, Home, PackageX, Pause, Play } from 'lucide-react';
 import { Act1Procurement } from './components/Act1Procurement';
 import { Act2ShelvingAndTrap } from './components/Act2ShelvingAndTrap';
 import { Act3Dispensing } from './components/Act3Dispensing';
@@ -18,7 +18,6 @@ import {
   DRUG_CATALOG_BY_MODE,
   GAME_ASSETS,
   getDispenseIncomeByPlan,
-  HARD_BULK_CASH_FLOOR,
   HARD_FIXED_COST,
   HARD_MISSING_STRIP_PENALTY_AFFECTION,
   HARD_MISSING_STRIP_PENALTY_MONEY,
@@ -736,9 +735,7 @@ export default function App() {
     (didCounsel: boolean) => {
       const nextStats = applyStatChange({ money: -HARD_FIXED_COST });
 
-      const frozenOnShelves =
-        flagsRef.current.hardOrderChoice === 'bulk' && nextStats.money <= HARD_BULK_CASH_FLOOR;
-      if (nextStats.money <= 0 || frozenOnShelves) {
+      if (nextStats.money <= 0) {
         triggerEnding(
           'E',
           'hard',
@@ -746,7 +743,7 @@ export default function App() {
             endingReason: flagsRef.current.patient2ComplainedMissingStrip
               ? `給藥時沒當面點清，被迫貼錢補發一排（-45 元）。打烊再扣掉今日房租與電費 ${HARD_FIXED_COST} 元，現金見底，小藥局只好關門。`
               : flagsRef.current.hardOrderChoice === 'bulk'
-                ? `為了省 60 元運費硬湊 150 元免運，太多現金卡在賣不掉的冷門商品裡。打烊扣掉今日房租與電費 ${HARD_FIXED_COST} 元後，手頭只剩 ${nextStats.money} 元，沒錢再叫常備藥，只好關門。`
+                ? `為了省 60 元運費硬湊 150 元免運，太多現金卡在賣不掉的冷門商品裡。打烊扣掉今日房租與電費 ${HARD_FIXED_COST} 元後，現金徹底歸零，沒錢再叫常備藥，小藥局只好關門。`
                 : `打烊扣掉今日房租與電費 ${HARD_FIXED_COST} 元後，現金徹底見底。太多錢都壓在藥架上，小藥局周轉不過來，只好關門。`,
           },
           nextStats
@@ -815,6 +812,11 @@ export default function App() {
         : undefined,
     [mode, patientIndex, flags.hadNormalShortage]
   );
+  const isAuntieCardTapping =
+    mode === 'hard' &&
+    patientIndex === 2 &&
+    timerActive &&
+    timerLimitSec - remainingSec > 10;
 
   return (
     <div
@@ -853,6 +855,7 @@ export default function App() {
                 <Act3Dispensing
                   key={`disp-${mode}-${patientIndex}`}
                   mode={mode}
+                  patientIndex={patientIndex}
                   patientName={activePatient.shortName}
                   drugs={currentDrugs}
                   prescriptionItems={activePatient.items}
@@ -916,6 +919,25 @@ export default function App() {
                     <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed pt-2 receipt-divider">
                       {stageMeta.dialogue}
                     </p>
+
+                    {stage === 'DELIVER' && isAuntieCardTapping && (
+                      <div
+                        role="status"
+                        aria-live="polite"
+                        className="rounded-xl border border-[var(--status-warn)]/45 bg-[#FEF9EC] px-3 py-2 flex items-center gap-2 text-xs text-[#78350F] animate-stage-fade"
+                      >
+                        <span
+                          className="animate-card-tap inline-flex items-center justify-center w-6 h-4 rounded-[3px] border border-[#1B6E59]/50 bg-[#E7F4EF] text-[#1B6E59] shrink-0 shadow-[0_1px_0_rgba(0,0,0,0.12)]"
+                          style={timerFrozen ? { animationPlayState: 'paused' } : undefined}
+                          aria-hidden="true"
+                        >
+                          <CreditCard className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="font-bold leading-snug">
+                          扣、扣、扣——陳阿姨拿健保卡敲著櫃檯：「快一點啦，我要來不及接孫子了！」
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </section>
 

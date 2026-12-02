@@ -179,11 +179,35 @@
   animation: stage-fade 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes card-tap {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  15% {
+    transform: translateY(3px) rotate(-8deg);
+  }
+  30% {
+    transform: translateY(-1px) rotate(2deg);
+  }
+  45% {
+    transform: translateY(3px) rotate(-8deg);
+  }
+  65% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+.animate-card-tap {
+  animation: card-tap 1.1s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-delta,
   .animate-swipe-scan,
   .animate-sheet-up,
-  .animate-stage-fade {
+  .animate-stage-fade,
+  .animate-card-tap {
     animation: none;
   }
 }

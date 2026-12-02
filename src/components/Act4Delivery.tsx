@@ -241,14 +241,44 @@ export const Act4Delivery = memo(function Act4Delivery({
                   )}
                 </div>
 
-                {elapsed >= 1.6 && (
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 p-3 text-xs">
-                    <div className="font-bold text-[var(--text-secondary)] mb-0.5">{patientName}</div>
-                    <p className="text-[var(--text-primary)] leading-relaxed">
-                      {getPatientWaitFixLine(mode)}
-                    </p>
-                  </div>
-                )}
+                {elapsed >= 1.6 && (() => {
+                  const showCardTap = mode === 'hard' && patientIndex === 2;
+                  return (
+                    <div
+                      className={`rounded-xl border p-3 text-xs ${
+                        showCardTap
+                          ? 'border-[var(--status-warn)]/45 bg-[#FEF9EC]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-muted)]/60'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 mb-1">
+                        {showCardTap && (
+                          <span
+                            className="animate-card-tap inline-flex items-center justify-center w-6 h-4 rounded-[3px] border border-[#1B6E59]/50 bg-[#E7F4EF] text-[#1B6E59] shrink-0 shadow-[0_1px_0_rgba(0,0,0,0.12)]"
+                            style={paused ? { animationPlayState: 'paused' } : undefined}
+                            aria-hidden="true"
+                          >
+                            <CreditCard className="w-3.5 h-3.5" />
+                          </span>
+                        )}
+                        <span
+                          className={`font-bold ${
+                            showCardTap ? 'text-[#78350F]' : 'text-[var(--text-secondary)]'
+                          }`}
+                        >
+                          {showCardTap ? `${patientName} · 扣、扣、扣敲著健保卡` : patientName}
+                        </span>
+                      </div>
+                      <p
+                        className={`leading-relaxed ${
+                          showCardTap ? 'text-[#78350F] font-medium' : 'text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {getPatientWaitFixLine(mode)}
+                      </p>
+                    </div>
+                  );
+                })()}
 
                 {elapsed >= 3.6 && (
                   <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] p-3 text-xs">

@@ -29,7 +29,6 @@ export const MAX_CAPITAL_SCALE = 600;
 export const FREE_SHIPPING_THRESHOLD = 150;
 export const SHIPPING_FEE = 60;
 export const HARD_FIXED_COST = 15;
-export const HARD_BULK_CASH_FLOOR = 80;
 export const LOW_CASH_FLEXIBILITY_THRESHOLD = 120;
 export const HARD_WAIT_AFFECTION_PENALTY = 15;
 export const HARD_REFUSE_FREEBIE_AFFECTION_PENALTY = 10;
@@ -432,7 +431,7 @@ export const INTRO_STAGE_COPY = {
 
 /** 結局 C（普通模式）：藥師自己發現錯誤、主動承擔，名字與代名詞依拿錯藥的客人而定 */
 export function buildNormalEndingCSummary(name: string, pronoun: '她' | '他'): string {
-  return `打烊前核對今天的處方時，你發現下午給${name}的藥拿錯了。你心一沉，立刻打電話過去。${name}已經吃了一顆，覺得有點頭暈。你請${pronoun}先別再吃，親自把正確的藥送到${pronoun}家，並陪${pronoun}聯絡醫師確認。所幸及時發現，沒有造成大礙。但掛上電話後，你在空蕩蕩的藥局裡坐了很久：${name}那麼信任你，你卻差點讓${pronoun}受傷。對藥師來說，「拿對藥」從來不是 99 分就可以，因為那一顆錯的藥，就落在一個真實的人身上。`;
+  return `打烊前核對處方時，你發現下午給${name}的藥拿錯了。你心一沉，立刻打電話過去，才得知${name}已經吃了一顆，覺得有些頭暈。你連忙請${pronoun}先別再吃，親自送去正確的藥並陪${pronoun}聯絡醫師確認。所幸沒有釀成大礙，但掛上電話後，你在空蕩蕩的藥局裡坐了很久。你也知道自己並不是想傷害任何人，但你親手拿出的那顆藥，確實讓${name}受傷了。醫療疏失裡沒有贏家：患者承受了風險，想助人的藥師也背負難以抹去的愧疚。`;
 }
 
 export const ENDINGS: Record<EndingId, EndingDefinition> = {
@@ -490,10 +489,10 @@ export const ENDINGS: Record<EndingId, EndingDefinition> = {
     summaryNormal:
       buildNormalEndingCSummary('林阿姨', '她'),
     summaryHard:
-      '在催促、虧損與疲勞的層層壓力下，你看漏了藥盒上的劑量數字（像好壓降 80／160 mg、護甲寧 50／100 mcg），或是剪錯了每排的顆數。客人誤服後住院，醫療訴訟與賠償讓小藥局面臨停業危機。但比賠償更沉重的，是一想到自己拿錯藥傷害了一個人，那份內疚久久揮之不去。',
+      '在催促、虧損與疲勞的層層壓力下，你看漏了藥盒上的劑量數字（像好壓降 80／160 mg、護甲寧 50／100 mcg），或是剪錯了顆數。客人誤服後住院，醫療訴訟與賠償讓小藥局面臨停業危機。你也知道自己從來不是想傷害他人，忙了一整天只是想把藥好好交出去；但你做出來的疏失，確實讓患者受傷了。在醫療疏失裡，承受傷痛的病人與滿懷自責的藥師，雙方都是受害者。',
     knowledgeTitle: '用藥小知識｜領藥一起核對，回家發現不一樣先別吃',
     knowledgeBody:
-      '領藥時可以跟藥師一起核對藥名和劑量；回家後如果發現藥的顏色、形狀跟平常不一樣，先別吃，打電話問藥局。',
+      '領藥時可以跟藥師一起核對藥名和劑量；回家後如果發現藥的顏色、形狀跟平常不一樣，先別吃，打電話問藥局。醫療人員和患者一樣都希望用藥安全，多一分當面確認，就能保護彼此少一分遺憾。',
     knowledgeSource: '台灣病人安全給藥錯誤防範整理',
   },
   D: {

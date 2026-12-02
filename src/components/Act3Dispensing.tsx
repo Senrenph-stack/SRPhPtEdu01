@@ -1,12 +1,31 @@
 import { memo, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, Clock, FileText, Minus, Pause, Plus, Scissors, X } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  CreditCard,
+  FileText,
+  Minus,
+  Pause,
+  Plus,
+  Scissors,
+  X,
+} from 'lucide-react';
 import { SHELF_SLOTS_BY_MODE, ShelfTier } from '../data/storyScript';
-import { DispensingTray, DrugSpec, GameMode, PackSize, PrescriptionItem } from '../types/game';
+import {
+  DispensingTray,
+  DrugSpec,
+  GameMode,
+  PackSize,
+  PatientIndex,
+  PrescriptionItem,
+} from '../types/game';
 import { buildDrugMap, resolveTrayEntries } from '../utils/pharmacy';
 import { MedicineBoxCard } from './MedicineBoxCard';
 
 interface Act3DispensingProps {
   mode: GameMode;
+  patientIndex: PatientIndex;
   patientName: string;
   drugs: readonly DrugSpec[];
   prescriptionItems: readonly PrescriptionItem[];
@@ -66,6 +85,7 @@ const SilverBlisterPack = memo(function SilverBlisterPack({
 
 export const Act3Dispensing = memo(function Act3Dispensing({
   mode,
+  patientIndex,
   patientName,
   drugs,
   prescriptionItems,
@@ -111,6 +131,8 @@ export const Act3Dispensing = memo(function Act3Dispensing({
   const isUrgent = remainingSec <= 15;
   const warnThreshold = Math.min(30, Math.floor(totalSec * 0.45));
   const isWarn = remainingSec <= warnThreshold && !isUrgent;
+  const isAuntieCardTapping =
+    mode === 'hard' && patientIndex === 2 && timerActive && totalSec - remainingSec > 10;
 
   const drugMap = useMemo(() => buildDrugMap(drugs), [drugs]);
   const trayEntries = useMemo(() => resolveTrayEntries(drugs, tray), [drugs, tray]);
@@ -195,6 +217,25 @@ export const Act3Dispensing = memo(function Act3Dispensing({
           <p className="mt-1 text-[11px] font-medium text-[var(--status-warn)] leading-snug">
             {shortageNote}
           </p>
+        )}
+
+        {isAuntieCardTapping && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mt-1.5 rounded-lg border border-[var(--status-warn)]/45 bg-[#FEF9EC] px-2.5 py-1.5 flex items-center gap-2 text-xs text-[#78350F] animate-stage-fade"
+          >
+            <span
+              className="animate-card-tap inline-flex items-center justify-center w-6 h-4 rounded-[3px] border border-[#1B6E59]/50 bg-[#E7F4EF] text-[#1B6E59] shrink-0 shadow-[0_1px_0_rgba(0,0,0,0.12)]"
+              style={isPaused ? { animationPlayState: 'paused' } : undefined}
+              aria-hidden="true"
+            >
+              <CreditCard className="w-3.5 h-3.5" />
+            </span>
+            <span className="font-bold leading-snug">
+              扣、扣、扣——陳阿姨拿健保卡敲著櫃檯：「好了沒啦，我趕時間！」
+            </span>
+          </div>
         )}
       </section>
 
@@ -363,6 +404,21 @@ export const Act3Dispensing = memo(function Act3Dispensing({
                   <Pause className="w-3 h-3 text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
                   <span>暫停</span>
                 </button>
+              </div>
+            )}
+
+            {isAuntieCardTapping && (
+              <div className="px-4 py-1.5 border-b border-[var(--status-warn)]/35 bg-[#FEF9EC] flex items-center gap-2 text-xs text-[#78350F] shrink-0">
+                <span
+                  className="animate-card-tap inline-flex items-center justify-center w-5 h-3.5 rounded-[3px] border border-[#1B6E59]/50 bg-[#E7F4EF] text-[#1B6E59] shrink-0"
+                  style={isPaused ? { animationPlayState: 'paused' } : undefined}
+                  aria-hidden="true"
+                >
+                  <CreditCard className="w-3 h-3" />
+                </span>
+                <span className="font-bold truncate">
+                  扣、扣！陳阿姨敲著健保卡：「藥師快一點啦！」
+                </span>
               </div>
             )}
 
